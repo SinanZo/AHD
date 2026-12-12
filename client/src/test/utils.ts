@@ -19,7 +19,7 @@ function resources() {
 }
 export function renderWithProviders(ui: React.ReactElement, options: any = {}) {
   const i18n = createInstance();
-  void i18n.init({ lng: 'en', fallbackLng: 'en', resources: resources(), initImmediate: false,
+  void i18n.init({ lng: 'en', fallbackLng: 'en', resources: resources(), initAsync: false,
     interpolation: { escapeValue: false }, react: { useSuspense: false } });
   const { hook } = memoryLocation({ path: '/' });
   const Wrapper = ({ children }: { children: React.ReactNode }) =>
