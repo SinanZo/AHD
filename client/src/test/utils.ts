@@ -23,9 +23,9 @@ export function renderWithProviders(ui: React.ReactElement, options: any = {}) {
     interpolation: { escapeValue: false }, react: { useSuspense: false } });
   const { hook } = memoryLocation({ path: '/' });
   const Wrapper = ({ children }: { children: React.ReactNode }) =>
-    React.createElement(I18nextProvider, { i18n },
-      React.createElement(ThemeProvider, { attribute: 'class', defaultTheme: 'light' },
-        React.createElement(Router, { hook }, children)));
+    React.createElement(I18nextProvider, { i18n, children:
+      React.createElement(ThemeProvider, { attribute: 'class', defaultTheme: 'light', children:
+        React.createElement(Router, { hook, children }) }) });
   return render(ui, { wrapper: Wrapper, ...options });
 }
 export const screen = rtl.screen;
