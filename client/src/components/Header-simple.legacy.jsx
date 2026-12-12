@@ -1,6 +1,5 @@
 /* Legacy file: preserved for reference. It's not imported by the app.
   Disable unused-var ESLint warnings here to avoid editor noise. */
-/* eslint-disable no-unused-vars */
 import React, { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
