@@ -44,7 +44,7 @@ jobs:
           }
           console.log('total: ' + ['info','low','moderate','high','critical'].reduce((a,k)=>a+counts[k],0));
           for (const item of Object.values(report.advisories ?? {})) {
-            if (['high','critical'].includes(item.severity)) console.log(JSON.stringify({module: item.module_name, severity: item.severity, vulnerable: item.vulnerable_versions, patched: item.patched_versions, id: item.github_advisory_id ?? item.id}));
+            console.log(JSON.stringify({module: item.module_name, severity: item.severity, vulnerable: item.vulnerable_versions, patched: item.patched_versions, id: item.github_advisory_id ?? item.id}));
           }
           if (counts.high || counts.critical) process.exit(1);
           NODE
