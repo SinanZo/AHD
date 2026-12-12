@@ -24,7 +24,7 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
       - name: Lint without modifying source
-        run: pnpm -C client exec eslint "src/**/*.{ts,tsx,js,jsx}"
+        run: pnpm -C client run lint
       - name: Build client
         run: pnpm -C client run build
       - name: Build server
