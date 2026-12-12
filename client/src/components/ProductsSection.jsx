@@ -30,6 +30,7 @@ function useReducedMotionPref() {
   return reduced;
 }
 
+/** @param {{heading?: string, description?: string}} props */
 export default function ProductsSection({ heading: headingProp, description: descriptionProp }) {
   const { t, i18n } = useTranslation("products");
   const tt = createTT(t, 'products');

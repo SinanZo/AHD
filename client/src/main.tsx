@@ -54,7 +54,7 @@ if (typeof window !== 'undefined' && !isProd) {
    - Rehydrate saved theme ("dark"/"light"/"system") without FOUC
 --------------------------------------------------------------------- */
 try {
-  initPersistThemeLang(i18n); // pass the instance so util can read current language
+  initPersistThemeLang(); // restore persisted theme and language attributes
 } catch {
   /* noop - HMR friendly */
 }
