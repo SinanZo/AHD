@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install pinned pnpm CLI only
-        run: npm install --global pnpm@10.4.1 --ignore-scripts --no-audit --no-fund
+        run: npm install --global pnpm@10.34.5 --ignore-scripts --no-audit --no-fund
       - name: Audit committed dependency resolutions
         shell: bash
         run: |
