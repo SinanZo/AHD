@@ -8,6 +8,7 @@ export default function HeroSection() {
   const isRTL = i18n.dir() === 'rtl';
   const sectionKey = i18n.language;
   const videoObjectPosition = isRTL ? '26% 52%' : '74% 52%';
+  const { ref: videoRef } = useAutoplayVideo({ threshold: 0.25 });
 
   return (
     <section
@@ -50,8 +51,6 @@ export default function HeroSection() {
               </div>
             </div>
           );
-
-          const { ref: videoRef } = useAutoplayVideo({ threshold: 0.25 });
 
           const mediaPanel = (
             <div>

@@ -172,8 +172,6 @@ export default function WhyChooseUs() {
     });
   }
 
-  if (!heading && !text && items.length === 0) return null;
-
   // Motion (typed variants for compatibility)
   const container: Variants = { hidden: {}, show: reduce ? {} : { transition: { staggerChildren: 0.1 } } };
   const card: Variants = reduce
@@ -195,6 +193,8 @@ export default function WhyChooseUs() {
       },
     []
   );
+
+  if (!heading && !text && items.length === 0) return null;
 
   return (
     <section
