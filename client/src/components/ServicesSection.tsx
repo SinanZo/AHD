@@ -185,7 +185,7 @@ export default function ServicesSection({
   const catalog = useMemo<CatalogBlock[]>(() => {
     const catalogRaw = t('catalog', { returnObjects: true });
     return Array.isArray(catalogRaw) ? catalogRaw : [];
-  }, [t, i18n.language]);
+  }, [t]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'production') {
