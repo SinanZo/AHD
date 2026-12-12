@@ -24,7 +24,7 @@ jobs:
       - name: Typecheck
         run: pnpm exec tsc --noEmit -p tsconfig.json
       - name: Lint without modifying source
-        run: pnpm -C client run lint
+        run: pnpm -C client run lint --max-warnings 0
       - name: Build client
         run: pnpm -C client run build
       - name: Build server
