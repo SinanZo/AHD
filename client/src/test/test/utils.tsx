@@ -5,8 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from 'next-themes';
-import i18n from '../i18n';
-import { ThemeLangProvider } from '../context/ThemeLangContext';
+import i18n from '../../i18n';
+import { ThemeLangProvider } from '../../context/ThemeLangContext';
 
 // Render helper that wraps the UI with the minimal providers used by the app.
 // Tests can still pass an explicit `wrapper` via options if they need different providers.
