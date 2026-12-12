@@ -4,7 +4,6 @@ import { Link, useLocation } from "wouter";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import createTT from "../lib/tt";
 import { WA_URL, APP_BASE } from '../config';
-// eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 
 function slugify(str) {
@@ -230,7 +229,7 @@ export default function ProductsSection({ heading: headingProp, description: des
     
     container.scrollTo({ left: newScroll, behavior: 'smooth' });
 
-  }, [isRTL, cardWidth]);
+  }, [cardWidth]);
   
   // Touch swipe handlers
   const onTouchStart = useCallback((e) => {

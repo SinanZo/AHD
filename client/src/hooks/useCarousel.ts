@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export default function useCarousel(total: number, interval = 5000) {
   const [index, setIndex] = useState(0);
@@ -8,22 +8,22 @@ export default function useCarousel(total: number, interval = 5000) {
     typeof window !== 'undefined' &&
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  const next = () => setIndex(i => (i + 1) % total);
+  const next = useCallback(() => setIndex(i => total > 0 ? (i + 1) % total : 0), [total]);
   const prev = () => setIndex(i => (i - 1 + total) % total);
   const go = (i: number) => setIndex((i + total) % total);
 
-  const stop = () => { if (timer.current) { clearInterval(timer.current); timer.current = null; } };
-  const start = () => {
+  const stop = useCallback(() => { if (timer.current !== null) { clearInterval(timer.current); timer.current = null; } }, []);
+  const start = useCallback(() => {
     if (reduced || hovering.current || total <= 1) return;
     stop(); timer.current = window.setInterval(next, interval);
-  };
+  }, [reduced, total, interval, next, stop]);
 
   useEffect(() => {
     const onVis = () => (document.hidden ? stop() : start());
     document.addEventListener('visibilitychange', onVis);
     start();
     return () => { stop(); document.removeEventListener('visibilitychange', onVis); };
-  }, [total, interval, reduced]);
+  }, [start, stop]);
 
   const bindHover = {
     onMouseEnter: () => { hovering.current = true; stop(); },

@@ -142,7 +142,6 @@ export default function WhyChooseUs() {
       const storedLang = typeof localStorage !== 'undefined' ? localStorage.getItem('lang') : undefined;
       const storedI18 = typeof localStorage !== 'undefined' ? localStorage.getItem('i18nextLng') : undefined;
       const source = itemsAbout.length ? 'about' : itemsHome.length ? 'home' : (isAR ? 'ar-fallback' : 'en-fallback');
-      // eslint-disable-next-line no-console
       console.debug('[WhyChooseUs] i18n debug', {
         language: i18n?.language,
         resolvedLanguage: i18n?.resolvedLanguage,

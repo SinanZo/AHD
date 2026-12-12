@@ -54,7 +54,6 @@ i18n
     debug: import.meta.env.DEV === true,
     missingKeyHandler: function(lng, ns, key, res) {
       try {
-        // eslint-disable-next-line no-console
         console.warn(`[i18n] Missing translation key: ${lng}:${ns}:${key}`);
       } catch (e) { /* noop */ }
     },
