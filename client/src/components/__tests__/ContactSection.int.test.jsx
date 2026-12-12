@@ -1,8 +1,6 @@
 /* @vitest-environment jsdom */
 import React from 'react';
-import { describe, test, expect } from 'vitest';
-import { http, HttpResponse } from 'msw';
-import { server } from '@/test/mocks/server';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderWithProviders, screen, userEvent, waitFor } from '@/test/utils';
 import ContactSection from '@/components/ContactSection';
 
@@ -25,6 +23,14 @@ async function fillAndSubmit({
   await userEvent.click(screen.getByRole('button', { name: /send|submit/i }));
 }
 
+const originalFetch = globalThis.fetch;
+const reply = (body, status = 200) => ({
+  ok: status >= 200 && status < 300, status,
+  headers: { get: () => 'application/json' }, json: async () => body,
+});
+beforeEach(() => { globalThis.fetch = vi.fn().mockResolvedValue(reply({ ok: true, ticketId: 'AD-424242' })); });
+afterEach(() => { globalThis.fetch = originalFetch; });
+
 describe('ContactSection integration', () => {
   test('client-side validation shows error when fields are empty', async () => {
     renderWithProviders(<ContactSection />);
@@ -33,19 +39,14 @@ describe('ContactSection integration', () => {
 
     // Expect validation feedback - ContactForm shows field errors (i18n keys or translated text)
     await waitFor(() => {
-      const errorElements = screen.queryAllByText(/please enter|form\.errors/i);
+      const errorElements = screen.queryAllByRole('alert');
       expect(errorElements.length).toBeGreaterThan(0);
     }, { timeout: 3000 });
   });
 
   test('successful submit shows thank-you copy and ticket id', async () => {
     // Override contact API for this test with a deterministic ticket id
-    server.use(
-      http.post('/api/contact', async () => {
-        await new Promise(r => setTimeout(r, 100)); // small delay to simulate real API
-        return HttpResponse.json({ ok: true, ticketId: 'AD-424242' }, { status: 200 });
-      })
-    );
+    globalThis.fetch.mockResolvedValueOnce(reply({ ok: true, ticketId: 'AD-424242' }));
 
     renderWithProviders(<ContactSection />);
 
@@ -53,8 +54,8 @@ describe('ContactSection integration', () => {
 
     // Expect success copy; match common variants to be resilient
     await waitFor(() => {
-      const success = screen.queryByText(/thank|success|sent|submitted|shortly|get back/i);
-      expect(success).toBeTruthy();
+      expect(screen.getByRole('status')).toHaveTextContent(/thanks|thank|success|sent|shortly/i);
+      expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     }, { timeout: 3000 });
 
     // Show ticket ID if UI renders it (optional check)
@@ -63,12 +64,7 @@ describe('ContactSection integration', () => {
   });
 
   test('server error shows friendly failure message', async () => {
-    server.use(
-      http.post('/api/contact', async () => {
-        await new Promise(r => setTimeout(r, 100));
-        return HttpResponse.json({ error: 'Server exploded' }, { status: 500 });
-      })
-    );
+    globalThis.fetch.mockResolvedValueOnce(reply({}, 500));
 
     renderWithProviders(<ContactSection />);
 
@@ -76,20 +72,14 @@ describe('ContactSection integration', () => {
 
     // UI should surface a friendly error message (toast/inline)
     await waitFor(() => {
-      const err = screen.queryByText(/error|failed|wrong|try again|sorry|later/i);
-      expect(err).toBeTruthy();
+      expect(screen.getByRole('status')).toHaveTextContent(/error|failed|wrong|try again|sorry|later/i);
+      expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     }, { timeout: 3000 });
   });
 });
 // --- Additional integration tests ---
 test('disables submit while request is pending (prevents double submit)', async () => {
-  server.use(
-    http.post('/api/contact', async () => {
-      // Simulate a slow server to observe pending state
-      await new Promise(r => setTimeout(r, 600));
-      return HttpResponse.json({ ok: true }, { status: 200 });
-    })
-  );
+  globalThis.fetch.mockImplementationOnce(async () => { await new Promise(r => setTimeout(r, 600)); return reply({ ok: true }); });
 
   renderWithProviders(<ContactSection />);
 
@@ -133,6 +123,7 @@ test('email format validation (client-side) prevents submit', async () => {
   // Expect specific email error; keep regex broad in case of i18n
   const emailErr = await screen.findByText(/invalid email|enter a valid email/i);
   expect(emailErr).toBeInTheDocument();
+  expect(globalThis.fetch).not.toHaveBeenCalled();
 });
 
 test('honeypot blocks bots without hitting the server (if present)', async () => {
@@ -141,7 +132,7 @@ test('honeypot blocks bots without hitting the server (if present)', async () =>
 
   // Skip if your implementation doesn’t have honeypot; this keeps the test optional
   const honeypot = screen.queryByTestId?.('hp') || screen.queryByLabelText?.(/website|company|url/i);
-  if (!honeypot) return; // no-op: test becomes a no-op when honeypot not implemented
+  expect(honeypot).toBeInTheDocument();
 
   await userEvent.type(screen.getByLabelText(/name|your name/i), 'Bot');
   await userEvent.type(screen.getByLabelText(/email|your email/i), 'bot@example.com');
@@ -152,6 +143,7 @@ test('honeypot blocks bots without hitting the server (if present)', async () =>
 
   // Honeypot silently drops submission (no error shown). Just verify no success message appears.
   await waitFor(() => {
-    expect(screen.queryByText(/thank you|message sent|submitted/i)).toBeNull();
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).toBeNull();
   }, { timeout: 2000 });
 });
