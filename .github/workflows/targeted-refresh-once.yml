@@ -24,7 +24,7 @@ jobs:
           set -euo pipefail
           npm pkg set 'dependencies.nodemailer=^10.0.6' 'devDependencies.vitest=^4.0.0'
           (cd server && npm pkg set 'dependencies.nodemailer=^10.0.6')
-          (cd client && npm pkg set 'dependencies.sharp=^0.35.5')
+          (cd client && npm pkg delete dependencies.sharp && npm pkg set 'devDependencies.sharp=^0.35.5')
           pnpm install --lockfile-only --ignore-scripts
           pnpm install --lockfile-only --frozen-lockfile --ignore-scripts
           git diff --exit-code -- . ':!package.json' ':!server/package.json' ':!client/package.json' ':!pnpm-lock.yaml'
