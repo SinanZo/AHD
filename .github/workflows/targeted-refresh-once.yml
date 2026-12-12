@@ -1,0 +1,56 @@
+name: Targeted workspace security updates
+on:
+  push:
+    branches: [ci/dependency-advisory-audit-v39]
+    paths: ['.github/workflows/targeted-refresh-once.yml']
+permissions:
+  contents: write
+jobs:
+  refresh:
+    if: github.repository == 'SinanZo/AHD' && github.ref == 'refs/heads/ci/dependency-advisory-audit-v39'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --global pnpm@10.34.5 --ignore-scripts --no-audit --no-fund
+      - name: Generate targeted dependency candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm pkg set 'dependencies.nodemailer=^10.0.6' 'devDependencies.vitest=^4.0.0'
+          (cd server && npm pkg set 'dependencies.nodemailer=^10.0.6')
+          (cd client && npm pkg set 'dependencies.sharp=^0.35.5')
+          pnpm install --lockfile-only --ignore-scripts
+          pnpm install --lockfile-only --frozen-lockfile --ignore-scripts
+          git diff --exit-code -- . ':!package.json' ':!server/package.json' ':!client/package.json' ':!pnpm-lock.yaml'
+          pnpm audit --json > "$RUNNER_TEMP/audit.json" || true
+          node - "$RUNNER_TEMP/audit.json" <<'NODE'
+          const a=JSON.parse(require('fs').readFileSync(process.argv[2],'utf8'));
+          const c=a.metadata?.vulnerabilities;
+          if(!c||a.error) throw Error('Missing audit evidence');
+          for(const k of ['info','low','moderate','high','critical']) {
+            if(!Number.isInteger(c[k])||c[k]<0) throw Error('Invalid counts');
+            console.log(k+': '+c[k]);
+          }
+          console.log('total: '+['info','low','moderate','high','critical'].reduce((s,k)=>s+c[k],0));
+          if(c.high>9 || c.critical>3 || c.high+c.critical>=12) throw Error('No high/critical reduction or regression');
+          NODE
+      - name: Save candidate to repair branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add package.json server/package.json client/package.json pnpm-lock.yaml
+          git diff --cached --quiet && exit 1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'fix: stage targeted workspace security upgrades'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/ci/dependency-advisory-audit-v39
