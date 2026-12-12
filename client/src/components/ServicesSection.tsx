@@ -182,13 +182,14 @@ export default function ServicesSection({
   }, [t, maxCards]);
 
   // catalog (long-form blocks)
-  const catalogRaw = t('catalog', { returnObjects: true });
-  const catalog: CatalogBlock[] = Array.isArray(catalogRaw) ? catalogRaw : [];
+  const catalog = useMemo<CatalogBlock[]>(() => {
+    const catalogRaw = t('catalog', { returnObjects: true });
+    return Array.isArray(catalogRaw) ? catalogRaw : [];
+  }, [t]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'production') {
       try {
-        // eslint-disable-next-line no-console
         console.debug(
           '[ServicesSection] language=%s services=%o catalog=%o',
           i18n.language,

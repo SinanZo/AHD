@@ -14,6 +14,10 @@ import "./styles/a11y.css";
 import { initPersistThemeLang } from "./utils/persist-theme-lang";
 import { ThemeLangProvider } from './context/ThemeLangContext';
 
+declare global {
+  interface Window { __DEV_OPEN_FIRST_GALLERY?: (index?: number) => void; }
+}
+
 /* ---------------- Dev-only helper for CI/smoke tests ---------------- */
 const isProd = import.meta?.env?.PROD === true || import.meta?.env?.MODE === 'production';
 if (typeof window !== "undefined" && !window.__DEV_OPEN_FIRST_GALLERY && !isProd) {
@@ -50,7 +54,7 @@ if (typeof window !== 'undefined' && !isProd) {
    - Rehydrate saved theme ("dark"/"light"/"system") without FOUC
 --------------------------------------------------------------------- */
 try {
-  initPersistThemeLang(i18n); // pass the instance so util can read current language
+  initPersistThemeLang(); // restore persisted theme and language attributes
 } catch {
   /* noop - HMR friendly */
 }

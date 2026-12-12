@@ -54,3 +54,11 @@ try {
 } catch (e) {
 	// If the server module is not present or fails, don't break the test setup.
 }
+
+// jsdom does not implement matchMedia; provide a deterministic light-mode fixture.
+if (typeof window !== 'undefined' && !window.matchMedia) {
+  Object.defineProperty(window, 'matchMedia', { configurable: true, value: (media: string) => ({
+    matches: false, media, onchange: null, addListener: vi.fn(), removeListener: vi.fn(),
+    addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn(() => true),
+  }) });
+}

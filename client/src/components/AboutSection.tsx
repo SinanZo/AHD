@@ -84,7 +84,7 @@ export default function AboutSection() {
     const next = (index + 1) % images.length;
     const img = new Image();
     img.src = images[next];
-  }, [index]);
+  }, [index, images]);
 
   // Randomize slide order once at mount for variety
   useEffect(() => {

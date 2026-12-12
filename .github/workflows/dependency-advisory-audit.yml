@@ -1,0 +1,51 @@
+name: Dependency advisory audit
+on:
+  pull_request:
+    paths:
+      - '**/package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/dependency-advisory-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**/package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/dependency-advisory-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned pnpm CLI only
+        run: npm install --global pnpm@10.34.5 --ignore-scripts --no-audit --no-fund
+      - name: Audit committed dependency resolutions
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          pnpm audit --json > "$RUNNER_TEMP/audit.json" || status=$?
+          node - "$RUNNER_TEMP/audit.json" "$status" <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const counts = report.metadata?.vulnerabilities;
+          if (report.error || !counts) throw Error('Advisory audit evidence unavailable');
+          for (const level of ['info','low','moderate','high','critical']) {
+            if (!Number.isInteger(counts[level]) || counts[level] < 0) throw Error('Invalid severity count');
+            console.log(level + ': ' + counts[level]);
+          }
+          console.log('total: ' + ['info','low','moderate','high','critical'].reduce((a,k)=>a+counts[k],0));
+          for (const item of Object.values(report.advisories ?? {})) {
+            console.log(JSON.stringify({module: item.module_name, severity: item.severity, vulnerable: item.vulnerable_versions, patched: item.patched_versions, id: item.github_advisory_id ?? item.id}));
+          }
+          if (counts.high || counts.critical) process.exit(1);
+          NODE
+

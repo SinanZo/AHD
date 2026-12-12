@@ -116,7 +116,6 @@ export default function Clients() {
       // fallthrough to Buffer
     }
     try {
-      // eslint-disable-next-line no-undef
       return Buffer.from(str, 'utf8').toString('base64');
     } catch {
       // last resort: encodeURIComponent

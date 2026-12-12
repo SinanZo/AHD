@@ -8,6 +8,7 @@ import FloatingActions from './ui/FloatingActions';
 
 const DEFAULT_OG_IMAGE = '/images/hero-bg.jpg';
 
+/** @param {{title?: string, description?: string, image?: string, jsonLd?: object, keywords?: string[] | string, children?: React.ReactNode}} props */
 export default function Layout({ title, description, image, jsonLd, keywords, children }) {
   const ogImage = image || DEFAULT_OG_IMAGE;
   return (

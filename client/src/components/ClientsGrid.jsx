@@ -27,7 +27,6 @@ export default function ClientsGrid() {
   if (typeof window !== 'undefined') {
     // Keep logs concise in production by only printing in dev
     if (import.meta.env && import.meta.env.DEV) {
-      // eslint-disable-next-line no-console
       console.debug('[ClientsGrid] resolved clients:', clients);
     }
   }
